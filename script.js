@@ -32,11 +32,15 @@ startBtn.addEventListener('click', async () => {
         // 3. Connect stream to video element
         video.srcObject = stream;
         
-        // 4. Safari Fixes: Force the video to play and stay inline
-        video.setAttribute('playsinline', true); 
-        video.setAttribute('muted', true); // Required for autoplay on most mobile browsers
-        await video.play();
+       // 4. Safari Fixes: Force the video to stay inline and play
+        video.setAttribute('autoplay', '');
+        video.setAttribute('muted', '');
+        video.setAttribute('playsinline', ''); 
         
+        // This is the "Magic" line for Safari
+        video.muted = true; 
+        
+        await video.play();
         // 5. UI Updates
         startBtn.style.display = 'none';
         ringLight.style.opacity = '1';
