@@ -16,18 +16,22 @@ const compliments = [
 startBtn.addEventListener('click', async () => {
     startBtn.innerText = "Loading AI...";
     
-    // 1. Load the "brain" from your models folder
-    await faceapi.nets.tinyFaceDetector.loadFromUri('models');
-    await faceapi.nets.faceExpressionNet.loadFromUri('models');
+    try {
+        // We use './models' to look in the folder right next to this file
+        await faceapi.nets.tinyFaceDetector.loadFromUri('./models');
+        await faceapi.nets.faceExpressionNet.loadFromUri('./models');
 
-    // 2. Start Camera
-    navigator.mediaDevices.getUserMedia({ video: {} })
-        .then(stream => {
-            video.srcObject = stream;
-            startBtn.style.display = 'none';
-            ringLight.style.opacity = '1';
-            detectFace();
-        });
+        // This opens the camera
+        const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+        video.srcObject = stream;
+        
+        startBtn.style.display = 'none';
+        ringLight.style.opacity = '1';
+        detectFace();
+    } catch (err) {
+        console.error("Mirror Error:", err);
+        complimentText.innerText = "Please allow camera access!";
+    }
 });
 
 async function detectFace() {
