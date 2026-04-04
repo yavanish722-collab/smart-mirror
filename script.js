@@ -16,41 +16,55 @@ startBtn.addEventListener('click', async () => {
     startBtn.innerText = "Loading AI...";
     
     try {
-        // Load AI Models
+        // 1. Load AI Models from your /models folder
         await faceapi.nets.tinyFaceDetector.loadFromUri('./models');
         await faceapi.nets.faceExpressionNet.loadFromUri('./models');
         console.log("AI Loaded Successfully");
 
-        // Open Camera
+        // 2. Open Camera with extra Safari support
         const stream = await navigator.mediaDevices.getUserMedia({ 
-            video: { facingMode: "user" } 
+            video: { 
+                facingMode: "user" 
+            },
+            audio: false // Explicitly tell Safari we don't need the mic to avoid extra permission popups
         });
         
+        // 3. Connect stream to video element
         video.srcObject = stream;
         
-        // UI Updates
+        // 4. Safari Fixes: Force the video to play and stay inline
+        video.setAttribute('playsinline', true); 
+        video.setAttribute('muted', true); // Required for autoplay on most mobile browsers
+        await video.play();
+        
+        // 5. UI Updates
         startBtn.style.display = 'none';
         ringLight.style.opacity = '1';
         
-        // Start Detecting
+        // 6. Start the AI Detection Loop
         detectFace();
         
     } catch (err) {
         console.error("Mirror Error:", err);
-        alert("Camera Error: Please make sure you clicked 'Allow' and that your camera isn't being used by another app.");
+        // This alert helps debug on mobile where you can't see the console
+        alert("Camera Error: Please make sure you clicked 'Allow' and that your camera isn't being used by another app. Error: " + err.message);
         startBtn.innerText = "Try Again";
     }
 });
 
 async function detectFace() {
     setInterval(async () => {
+        // Check if the video is actually playing before detecting
+        if (video.paused || video.ended) return;
+
         const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions());
         
         if (detections.length > 0) {
+            // Show a random compliment if a face is seen
             const randomMsg = compliments[Math.floor(Math.random() * compliments.length)];
             complimentText.innerText = randomMsg;
         } else {
             complimentText.innerText = "Looking for a star...";
         }
-    }, 4000);
+    }, 4000); // Runs every 4 seconds
 }
