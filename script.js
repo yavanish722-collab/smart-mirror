@@ -6,45 +6,51 @@ const complimentText = document.getElementById('compliment-text');
 const compliments = [
     "You look incredible today! ✨",
     "Is it just me, or are you glowing? 🌸",
-    "You looks kucchuuu pucchuuu girliee",
-    "waffles khaoge kucchuu",
+    "You look kucchu pucchuu girliee!",
+    "Waffles khaoge kucchu?",
     "Confidence looks good on you.",
     "Absolutely stunning!"
 ];
 
-// Start the Mirror
 startBtn.addEventListener('click', async () => {
     startBtn.innerText = "Loading AI...";
     
     try {
-        // We use './models' to look in the folder right next to this file
+        // Load AI Models
         await faceapi.nets.tinyFaceDetector.loadFromUri('./models');
         await faceapi.nets.faceExpressionNet.loadFromUri('./models');
+        console.log("AI Loaded Successfully");
 
-        // This opens the camera
-        const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+        // Open Camera
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { facingMode: "user" } 
+        });
+        
         video.srcObject = stream;
         
+        // UI Updates
         startBtn.style.display = 'none';
         ringLight.style.opacity = '1';
+        
+        // Start Detecting
         detectFace();
+        
     } catch (err) {
         console.error("Mirror Error:", err);
-        complimentText.innerText = "Please allow camera access!";
+        alert("Camera Error: Please make sure you clicked 'Allow' and that your camera isn't being used by another app.");
+        startBtn.innerText = "Try Again";
     }
 });
 
 async function detectFace() {
     setInterval(async () => {
-        // Look for a face
         const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions());
         
         if (detections.length > 0) {
-            // If a face is found, show a random compliment
             const randomMsg = compliments[Math.floor(Math.random() * compliments.length)];
             complimentText.innerText = randomMsg;
         } else {
             complimentText.innerText = "Looking for a star...";
         }
-    }, 4000); // Check every 4 seconds
+    }, 4000);
 }
